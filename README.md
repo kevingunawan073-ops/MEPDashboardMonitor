@@ -1,16 +1,18 @@
-# MEP Dashboard (Vercel)
+# MEP Dashboard Monitor
 
-Dashboard monitoring MEP. Data dibaca langsung dari Google Sheets API (baca saja), tanpa Apps Script.
+Dashboard monitoring work order MEP. Tampilan dihosting di Vercel, data dibaca dan ditulis lewat Google Apps Script (web app) yang terhubung ke Google Sheet.
 
-## Setup
-1. Google Cloud Console: buat project, aktifkan **Google Sheets API**, buat **API key**, batasi key ke Sheets API.
-2. Di Google Sheet: Share → General access → **Anyone with the link: Viewer**.
-3. Vercel: import repo ini, isi Environment Variables:
-   - `SHEETS_API_KEY` = API key
-   - `SHEET_ID` = id spreadsheet (bagian antara `/d/` dan `/edit` di URL)
-4. Deploy.
+## Isi
+- `index.html`: seluruh dashboard (satu file).
+- `api/gas.js`: proxy ke Apps Script. Hanya fungsi `getData`, `getRoster` (baca) dan `markWaSent`, `updateWo` (tulis) yang diteruskan.
+- `apps-script/Code.gs`: kode untuk project Apps Script (salin ke Code.gs di sana).
 
-## Catatan
-- Edit data dan tanda "WA terkirim" tidak aktif (read-only).
-- Jadwal teknisi memakai snapshot tertanam (sheet jadwal tidak dibaca).
-- Siapa pun yang punya link dashboard bisa melihat data dan foto teknisi.
+## Pasang
+1. Apps Script: tempel `apps-script/Code.gs` ke Code.gs, lalu Deploy > Manage deployments > New version. Pengaturan deployment: Execute as **Me**, Who has access **Anyone**.
+2. Project Settings > Script properties: tambah `EDIT_PIN` (PIN untuk tombol Simpan perubahan). Tanpa ini, edit ditolak.
+3. Vercel: Import repo ini. Environment Variables: `GAS_URL` = URL web app Apps Script (`https://script.google.com/macros/s/.../exec`). Framework preset: Other. Deploy.
+
+## Catatan keamanan
+- Dashboard terbuka untuk siapa saja yang punya link: memuat nama dan foto teknisi serta jadwal shift.
+- Penanda "WhatsApp terkirim" tidak pakai PIN. Edit data WO wajib PIN.
+- Jangan simpan URL Apps Script atau PIN di repo.
